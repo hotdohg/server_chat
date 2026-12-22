@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <title>채팅</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- 로그인 -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="login-mark" aria-hidden="true"></div>
+      <h1>채팅</h1>
+      <p class="login-sub">비밀번호를 알고 있는 사람만 들어올 수 있어요.</p>
+      <label>
+        <span>닉네임</span>
+        <input id="login-nick" name="nickname" maxlength="20" autocomplete="nickname" required>
+      </label>
+      <label>
+        <span>비밀번호</span>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <button type="submit" class="btn-primary" id="login-submit">들어가기</button>
+    </form>
+  </main>
+
+  <!-- 채팅 -->
+  <div id="app-view" class="app" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="채팅방 목록">
+      <div class="side-head">
+        <span class="brand">채팅</span>
+        <button id="me-btn" class="me-btn" type="button" title="닉네임 바꾸기">
+          <span class="avatar sm" id="me-avatar"></span><span id="me-nick"></span>
+        </button>
+      </div>
+      <div class="side-section-title">
+        <span>채팅방</span>
+        <button id="new-room-btn" class="icon-btn" type="button" title="방 만들기" aria-label="방 만들기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <nav id="room-list" class="room-list"></nav>
+      <div class="side-section-title"><span>접속 중</span><span id="online-count" class="muted"></span></div>
+      <ul id="online-list" class="online-list"></ul>
+      <div class="side-foot">
+        <button id="logout-btn" class="text-btn" type="button">로그아웃</button>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <section class="chat" aria-live="polite">
+      <header class="chat-head">
+        <button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="채팅방 목록 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="chat-title">
+          <h2 id="room-name"></h2>
+          <span id="conn-state" class="conn-state"></span>
+        </div>
+        <button id="notify-btn" class="icon-btn" type="button" title="알림 켜기" aria-label="알림 켜기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>
+        </button>
+        <button id="room-menu-btn" class="icon-btn" type="button" title="방 삭제" aria-label="방 삭제">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>
+        </button>
+      </header>
+
+      <div id="messages" class="messages" tabindex="0">
+        <div id="history-loader" class="history-loader" hidden>이전 메시지 불러오는 중…</div>
+        <div id="message-list"></div>
+      </div>
+
+      <button id="new-msg-pill" class="new-msg-pill" type="button" hidden>새 메시지 ↓</button>
+      <div id="typing" class="typing"></div>
+
+      <form id="composer" class="composer">
+        <div id="upload-status" class="upload-status" hidden>
+          <span id="upload-label"></span><span class="bar"><span id="upload-bar"></span></span>
+        </div>
+        <div class="composer-row">
+          <button id="attach-btn" class="icon-btn" type="button" title="파일 보내기" aria-label="파일 보내기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
+          </button>
+          <input id="file-input" type="file" multiple hidden>
+          <textarea id="input" rows="1" placeholder="메시지 입력" enterkeyhint="send" aria-label="메시지"></textarea>
+          <button id="send-btn" class="send-btn" type="submit" aria-label="보내기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div id="drop-zone" class="drop-zone" hidden><span>여기에 놓으면 보냅니다</span></div>
+    </section>
+  </div>
+
+  <!-- 공용 대화상자 -->
+  <div id="modal" class="modal" hidden>
+    <form id="modal-form" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text" class="modal-text"></p>
+      <input id="modal-input" maxlength="30" autocomplete="off">
+      <p id="modal-error" class="form-error" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn-ghost">취소</button>
+        <button type="submit" id="modal-ok" class="btn-primary">확인</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

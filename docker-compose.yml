@@ -1,0 +1,23 @@
+services:
+  chat:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/app/data
+
+  # Cloudflare Tunnel: 등록 후 주석을 풀고 .env에 TUNNEL_TOKEN=... 추가
+  # (Cloudflare 대시보드에서 서비스 주소는 http://chat:8080)
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   restart: unless-stopped
+  #   command: tunnel --no-autoupdate run
+  #   environment:
+  #     TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+  #   depends_on: [chat]
